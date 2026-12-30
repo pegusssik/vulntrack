@@ -12,3 +12,11 @@ pub struct Target {
 pub struct CreateTargetRequest {
     pub url: String,
 }
+
+#[derive(Debug)]
+pub struct ParsedSoftware {
+    pub header: String,
+    pub soft_name: String,
+    pub version: String,
+    pub raw_value: String,
+}
