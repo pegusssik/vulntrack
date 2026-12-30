@@ -4,7 +4,6 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde_json::json;
-use tracing::warn;
 
 #[derive(Debug, thiserror::Error)]
 pub enum AppError {
@@ -14,6 +13,8 @@ pub enum AppError {
     BadRequest(String),
     #[error("Not found: {0}")]
     NotFound(String),
+    #[error("Request error: {0}")]
+    Request(#[from] reqwest::Error),
 }
 
 impl IntoResponse for AppError {
@@ -27,12 +28,16 @@ impl IntoResponse for AppError {
                 )
             }
             AppError::BadRequest(msg) => {
-                warn!(reason = %msg, "Bad request");
+                tracing::warn!(reason = %msg, "Bad request");
                 (StatusCode::BAD_REQUEST, msg)
             }
             AppError::NotFound(msg) => {
-                warn!(reason = %msg, "Resource not found");
+                tracing::warn!(reason = %msg, "Resource not found");
                 (StatusCode::NOT_FOUND, msg)
+            }
+            AppError::Request(err) => {
+                tracing::error!(error = ?err, "Request error occured");
+                (StatusCode::BAD_GATEWAY, "Request error".to_string())
             }
         };
         (status, Json(json!({"error": message}))).into_response()
