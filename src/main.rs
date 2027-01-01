@@ -44,7 +44,7 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("Issue with connection to DB")?;
 
-    migrate!("./migrations").run(&pool).await?;
+    migrate!().run(&pool).await?;
 
     let client = reqwest::ClientBuilder::new()
         .connect_timeout(std::time::Duration::from_secs(5))
@@ -75,9 +75,11 @@ async fn main() -> anyhow::Result<()> {
 }
 
 async fn list_targets(State(state): State<AppState>) -> Result<Json<Vec<Target>>, AppError> {
-    let targets = sqlx::query_as::<_, Target>("SELECT * FROM targets ORDER BY id DESC")
-        .fetch_all(&state.db)
-        .await?;
+    let targets = sqlx::query_as::<_, Target>(
+        "SELECT id, url, created_at, last_checked_at FROM targets ORDER BY id DESC",
+    )
+    .fetch_all(&state.db)
+    .await?;
     Ok(Json(targets))
 }
 

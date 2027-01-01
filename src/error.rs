@@ -36,7 +36,7 @@ impl IntoResponse for AppError {
                 (StatusCode::NOT_FOUND, msg)
             }
             AppError::Request(err) => {
-                tracing::error!(error = ?err, "Request error occured");
+                tracing::error!(error = ?err, "Request error occurred");
                 (StatusCode::BAD_GATEWAY, "Request error".to_string())
             }
         };
