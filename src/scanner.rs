@@ -27,6 +27,9 @@ fn parse_target_resp(headers: HeaderMap) -> Vec<ParsedSoftware> {
             match value.to_str() {
                 Ok(s) => {
                     let (soft_name, version) = get_name_and_ver(s);
+                    if soft_name.is_empty() {
+                        continue;
+                    }
                     let soft = ParsedSoftware {
                         header: name.as_str().to_string(),
                         soft_name: soft_name.to_string(),
